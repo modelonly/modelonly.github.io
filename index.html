@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医疗项目执行系统 - 优化版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 15px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #2e7d32, #1b5e20);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        
+        .login-container {
+            padding: 30px;
+            text-align: center;
+            background: #f1f8e9;
+        }
+        
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2e7d32;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #c8e6c9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            border-color: #2e7d32;
+            outline: none;
+        }
+        
+        .admin-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #e8f5e9;
+            border-bottom: 2px solid #c8e6c9;
+            flex-wrap: wrap;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #388e3c;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2e7d32;
+        }
+        
+        .btn-warning {
+            background: #f57c00;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #e65100;
+        }
+        
+        .btn-danger {
+            background: #d32f2f;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #b71c1c;
+        }
+        
+        .btn-info {
+            background: #0288d1;
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: #01579b;
+        }
+        
+        .btn-secondary {
+            background: #78909c;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #546e7a;
+        }
+        
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            padding: 25px;
+            background: #f1f8e9;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            border-top: 4px solid #388e3c;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2e7d32;
+            margin: 15px 0;
+        }
+        
+        .stat-title {
+            font-size: 16px;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            padding: 0 25px 25px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 16px 18px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background: #e8f5e9;
+            font-weight: 600;
+            color: #2e7d32;
+        }
+        
+        tr:hover {
+            background: #f1f8e9;
+        }
+        
+        .admin-only {
+            background: #fffde7;
+        }
+        
+        .project-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 25px;
+            background: #e8f5e9;
+            color: #666;
+            font-size: 14px;
+            border-top: 2px solid #c8e6c9;
+        }
+        
+        .user-management, .project-management {
+            padding: 20px;
+            background: #f1f8e9;
+            margin: 20px;
+            border-radius: 12px;
+        }
+        
+        .user-list, .project-list {
+            margin-top: 15px;
+        }
+        
+        .user-item, .project-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .date-selector {
+            display: flex;
+            gap: 10px;
+            margin: 20px;
+            align-items: center;
+        }
+        
+        .date-selector input {
+            padding: 10px;
+            border: 2px solid #c8e6c9;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        
+        .executor-stats, .offwork-stats {
+            padding: 20px;
+            background: #f1f8e9;
+            margin: 20px;
+            border-radius: 12px;
+        }
+        
+        .executor-table, .offwork-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .executor-table th, .executor-table td,
+        .offwork-table th, .offwork-table td {
+            padding: 12px 15px;
+            text-align: center;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .executor-table th, .offwork-table th {
+            background: #2e7d32;
+            color: white;
+        }
+        
+        .executor-table tr:nth-child(even),
+        .offwork-table tr:nth-child(even) {
+            background: #e8f5e9;
+        }
+        
+        .action-cell {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .time-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .time-input-group input {
+            flex: 1;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .admin-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .statistics {
+                grid-template-columns: 1fr;
+            }
+            
+            th, td {
+                padding: 12px 14px;
+            }
+            
+            .user-item, .project-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .action-cell {
+                flex-direction: column;
+            }
+            
+            .date-selector {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .time-input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 登录界面 -->
+        <div id="loginPage">
+            <header>
+                <h1>医疗项目执行统计系统</h1>
+                <div class="date-display" id="currentDate">2023年11月2日 星期四</div>
+            </header>
+            
+            <div class="login-container">
+                <div class="login-form">
+                    <h2 style="margin-bottom: 25px; color: #2e7d32;">用户登录</h2>
+                    <div class="form-group">
+                        <label for="username">用户名</label>
+                        <input type="text" id="username" placeholder="请输入用户名">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">密码</label>
+                        <input type="password" id="password" placeholder="请输入密码">
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%;" onclick="login()">
+                        <i class="fas fa-sign-in-alt"></i> 登录
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主界面 -->
+        <div id="mainPage" style="display: none;">
+            <header>
+                <h1>医疗项目执行统计系统</h1>
+                <div class="date-display" id="currentDateMain">2023年11月2日 星期四</div>
+            </header>
+            
+            <div class="admin-bar">
+                <div class="user-info">
+                    <span id="userRoleDisplay">普通用户</span>
+                    <span>欢迎，<span id="userNameDisplay">用户</span></span>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-primary" id="addRecordBtn">
+                        <i class="fas fa-plus"></i> 添加记录
+                    </button>
+                    <button class="btn btn-info" id="userManageBtn" style="display: none;">
+                        <i class="fas fa-users-cog"></i> 用户管理
+                    </button>
+                    <button class="btn btn-secondary" id="projectManageBtn" style="display: none;">
+                        <i class="fas fa-tasks"></i> 项目管理
+                    </button>
+                    <button class="btn btn-warning" id="viewStatsBtn" style="display: none;">
+                        <i class="fas fa-chart-bar"></i> 执行人统计
+                    </button>
+                    <button class="btn btn-info" id="viewOffworkBtn" style="display: none;">
+                        <i class="fas fa-clock"></i> 下班时间统计
+                    </button>
+                    <button class="btn btn-danger" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> 退出
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 日期选择器 -->
+            <div class="date-selector" id="dateSelector" style="display: none;">
+                <label>查看日期：</label>
+                <input type="date" id="viewDate" onchange="changeViewDate()">
+                <button class="btn btn-primary" onclick="showToday()">
+                    <i class="fas fa-calendar-day"></i> 今天
+                </button>
+                <button class="btn btn-secondary" onclick="showYesterday()">
+                    <i class="fas fa-calendar-minus"></i> 昨天
+                </button>
+            </div>
+            
+            <!-- 用户管理界面 -->
+            <div class="user-management" id="userManagementSection" style="display: none;">
+                <h2 style="color: #2e7d32; margin-bottom: 20px;">用户管理</h2>
+                <button class="btn btn-primary" onclick="showAddUserModal()">
+                    <i class="fas fa-user-plus"></i> 添加用户
+                </button>
+                
+                <div class="user-list" id="userList">
+                    <!-- 用户列表将通过JavaScript动态添加 -->
+                </div>
+            </div>
+            
+            <!-- 项目管理界面 -->
+            <div class="project-management" id="projectManagementSection" style="display: none;">
+                <h2 style="color: #2e7d32; margin-bottom: 20px;">项目管理</h2>
+                <button class="btn btn-primary" onclick="showAddProjectModal()">
+                    <i class="fas fa-plus-circle"></i> 添加项目
+                </button>
+                
+                <div class="project-list" id="projectList">
+                    <!-- 项目列表将通过JavaScript动态添加 -->
+                </div>
+            </div>
+            
+            <!-- 执行人统计界面 -->
+            <div class="executor-stats" id="executorStatsSection" style="display: none;">
+                <h2 style="color: #2e7d32; margin-bottom: 20px;">执行人每日统计</h2>
+                <div id="executorStatsContent">
+                    <!-- 执行人统计内容将通过JavaScript动态添加 -->
+                </div>
+            </div>
+            
+            <!-- 下班时间统计界面 -->
+            <div class="offwork-stats" id="offworkStatsSection" style="display: none;">
+                <h2 style="color: #2e7d32; margin-bottom: 20px;">执行人下班时间统计</h2>
+                <div id="offworkStatsContent">
+                    <!-- 下班时间统计内容将通过JavaScript动态添加 -->
+                </div>
+            </div>
+            
+            <div class="statistics">
+                <div class="stat-card">
+                    <div class="stat-title">今日总记录数</div>
+                    <div class="stat-number" id="todayTotalCount">0</div>
+                </div>
+                <!-- 动态项目统计将通过JavaScript添加 -->
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>日期</th>
+                            <th>姓名</th>
+                            <th>项目名称</th>
+                            <th>执行人</th>
+                            <th>分管患者数</th>
+                            <th>新收患者数</th>
+                            <th>下班时间</th>
+                            <th>实际下班时间</th>
+                            <th class="admin-only">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- 数据将通过JavaScript动态添加 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="footer">
+                <p>© 2023 医疗项目执行统计系统 | 最后更新时间: <span id="updateTime"></span></p>
+            </div>
+        </div>
+        
+        <!-- 加载指示器 -->
+        <div class="loading" id="loadingIndicator">
+            <div class="loading-spinner"></div>
+            <p>加载中，请稍候...</p>
+        </div>
+    </div>
+
+    <!-- 添加记录模态框 -->
+    <div class="modal" id="addRecordModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 25px; color: #2e7d32;">添加新记录</h2>
+            <form id="recordForm">
+                <div class="form-group">
+                    <label for="name">患者姓名</label>
+                    <input type="text" id="name" required placeholder="请输入患者姓名">
+                </div>
+                <div class="form-group">
+                    <label for="projectName">项目名称</label>
+                    <select id="projectName" required>
+                        <!-- 项目选项将通过JavaScript动态添加 -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="executor">执行人</label>
+                    <input type="text" id="executor" required placeholder="请输入执行人姓名">
+                </div>
+                <div class="form-group">
+                    <label for="managedPatientCount">分管患者数</label>
+                    <input type="number" id="managedPatientCount" min="0" required placeholder="请输入分管患者数">
+                </div>
+                <div class="form-group">
+                    <label for="newPatientCount">新收患者数</label>
+                    <input type="number" id="newPatientCount" min="0" required placeholder="请输入新收患者数">
+                </div>
+                <div class="form-group">
+                    <label for="offWorkTime">下班时间</label>
+                    <div class="time-input-group">
+                        <input type="time" id="offWorkTime" required value="18:00">
+                        <button type="button" class="btn btn-secondary" onclick="setCurrentTime('offWorkTime')">
+                            <i class="fas fa-clock"></i> 当前时间
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="actualOffWorkTime">实际下班时间</label>
+                    <div class="time-input-group">
+                        <input type="time" id="actualOffWorkTime" required value="18:00">
+                        <button type="button" class="btn btn-secondary" onclick="setCurrentTime('actualOffWorkTime')">
+                            <i class="fas fa-clock"></i> 当前时间
+                        </button>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 25px;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('addRecordModal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存记录</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 编辑记录模态框 -->
+    <div class="modal" id="editRecordModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 25px; color: #2e7d32;">编辑记录</h2>
+            <form id="editRecordForm">
+                <input type="hidden" id="editRecordId">
+                <div class="form-group">
+                    <label for="editName">患者姓名</label>
+                    <input type="text" id="editName" required placeholder="请输入患者姓名">
+                </div>
+                <div class="form-group">
+                    <label for="editProjectName">项目名称</label>
+                    <select id="editProjectName" required>
+                        <!-- 项目选项将通过JavaScript动态添加 -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editExecutor">执行人</label>
+                    <input type="text" id="editExecutor" required placeholder="请输入执行人姓名">
+                </div>
+                <div class="form-group">
+                    <label for="editManagedPatientCount">分管患者数</label>
+                    <input type="number" id="editManagedPatientCount" min="0" required placeholder="请输入分管患者数">
+                </div>
+                <div class="form-group">
+                    <label for="editNewPatientCount">新收患者数</label>
+                    <input type="number" id="editNewPatientCount" min="0" required placeholder="请输入新收患者数">
+                </div>
+                <div class="form-group">
+                    <label for="editOffWorkTime">下班时间</label>
+                    <div class="time-input-group">
+                        <input type="time" id="editOffWorkTime" required>
+                        <button type="button" class="btn btn-secondary" onclick="setCurrentTime('editOffWorkTime')">
+                            <i class="fas fa-clock"></i> 当前时间
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editActualOffWorkTime">实际下班时间</label>
+                    <div class="time-input-group">
+                        <input type="time" id="editActualOffWorkTime" required>
+                        <button type="button" class="btn btn-secondary" onclick="setCurrentTime('editActualOffWorkTime')">
+                            <i class="fas fa-clock"></i> 当前时间
+                        </button>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 25px;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('editRecordModal')">取消</button>
+                    <button type="submit" class="btn btn-primary">更新记录</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加用户模态框 -->
+    <div class="modal" id="addUserModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 25px; color: #2e7d32;">添加用户</h2>
+            <form id="userForm">
+                <div class="form-group">
+                    <label for="newUsername">用户名</label>
+                    <input type="text" id="newUsername" required placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">密码</label>
+                    <input type="password" id="newPassword" required placeholder="请输入密码">
+                </div>
+                <div class="form-group">
+                    <label for="userRole">用户角色</label>
+                    <select id="userRole" required>
+                        <option value="user">普通用户</option>
+                        <option value="admin">管理员</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="userRealName">真实姓名</label>
+                    <input type="text" id="userRealName" required placeholder="请输入真实姓名">
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 25px;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('addUserModal')">取消</button>
+                    <button type="submit" class="btn btn-primary">添加用户</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加项目模态框 -->
+    <div class="modal" id="addProjectModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 25px; color: #2e7d32;">添加项目</h2>
+            <form id="projectForm">
+                <div class="form-group">
+                    <label for="newProjectName">项目名称</label>
+                    <input type="text" id="newProjectName" required placeholder="请输入项目名称">
+                </div>
+                <div class="form-group">
+                    <label for="projectColor">项目颜色</label>
+                    <input type="color" id="projectColor" value="#388e3c">
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 25px;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('addProjectModal')">取消</button>
+                    <button type="submit" class="btn btn-primary">添加项目</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 初始化用户数据
+        let users = JSON.parse(localStorage.getItem('medical_users')) || {
+            'admin': { password: 'admin123', role: 'admin', name: '系统管理员' },
+            'user': { password: 'user123', role: 'user', name: '普通用户' }
+        };
+
+        // 初始化项目数据
+        let projects = JSON.parse(localStorage.getItem('medical_projects')) || {
+            '中药封包': { color: '#388e3c' },
+            '气压治疗': { color: '#1976d2' },
+            'TMS': { color: '#7b1fa2' },
+            '颅内压': { color: '#d32f2f' },
+            'BioZ': { color: '#f57c00' }
+        };
+
+        let currentUser = null;
+        let records = JSON.parse(localStorage.getItem('medical_records')) || [];
+        let currentViewDate = new Date().toISOString().split('T')[0];
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+            
+            // 绑定表单提交事件
+            document.getElementById('recordForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addNewRecord();
+            });
+            
+            document.getElementById('editRecordForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateRecord();
+            });
+            
+            document.getElementById('userForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addNewUser();
+            });
+            
+            document.getElementById('projectForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addNewProject();
+            });
+        });
+
+        // 显示加载指示器
+        function showLoading() {
+            document.getElementById('loadingIndicator').style.display = 'block';
+        }
+
+        // 隐藏加载指示器
+        function hideLoading() {
+            document.getElementById('loadingIndicator').style.display = 'none';
+        }
+
+        // 设置当前时间
+        function setCurrentTime(fieldId) {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById(fieldId).value = `${hours}:${minutes}`;
+        }
+
+        // 登录功能
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            showLoading();
+            
+            // 使用setTimeout模拟异步操作，避免UI卡顿
+            setTimeout(function() {
+                if (users[username] && users[username].password === password) {
+                    currentUser = { username, ...users[username] };
+                    showMainPage();
+                } else {
+                    alert('用户名或密码错误！');
+                }
+                hideLoading();
+            }, 100);
+        }
+
+        // 退出登录
+        function logout() {
+            showLoading();
+            
+            // 使用setTimeout模拟异步操作，避免UI卡顿
+            setTimeout(function() {
+                currentUser = null;
+                document.getElementById('loginPage').style.display = 'block';
+                document.getElementById('mainPage').style.display = 'none';
+                document.getElementById('userManagementSection').style.display = 'none';
+                document.getElementById('projectManagementSection').style.display = 'none';
+                document.getElementById('executorStatsSection').style.display = 'none';
+                document.getElementById('offworkStatsSection').style.display = 'none';
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                hideLoading();
+            }, 100);
+        }
+
+        // 显示主界面
+        function showMainPage() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainPage').style.display = 'block';
+            
+            document.getElementById('userNameDisplay').textContent = currentUser.name;
+            document.getElementById('userRoleDisplay').textContent = 
+                currentUser.role === 'admin' ? '管理员' : '普通用户';
+            
+            // 显示管理按钮（仅管理员）
+            const isAdmin = currentUser.role === 'admin';
+            document.getElementById('userManageBtn').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('projectManageBtn').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('viewStatsBtn').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('viewOffworkBtn').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('dateSelector').style.display = isAdmin ? 'flex' : 'none';
+            
+            // 设置当前查看日期
+            document.getElementById('viewDate').value = currentViewDate;
+            
+            // 更新项目选择下拉框
+            updateProjectSelect();
+            
+            updateTable();
+            updateStatistics();
+            
+            // 设置管理员权限
+            document.querySelectorAll('.admin-only').forEach(element => {
+                element.style.display = isAdmin ? 'table-cell' : 'none';
+            });
+            
+            // 添加记录按钮事件
+            document.getElementById('addRecordBtn').addEventListener('click', function() {
+                document.getElementById('addRecordModal').style.display = 'flex';
+            });
+            
+            // 用户管理按钮事件
+            document.getElementById('userManageBtn').addEventListener('click', function() {
+                const userSection = document.getElementById('userManagementSection');
+                const projectSection = document.getElementById('projectManagementSection');
+                const statsSection = document.getElementById('executorStatsSection');
+                const offworkSection = document.getElementById('offworkStatsSection');
+                
+                if (userSection.style.display === 'block') {
+                    userSection.style.display = 'none';
+                } else {
+                    userSection.style.display = 'block';
+                    projectSection.style.display = 'none';
+                    statsSection.style.display = 'none';
+                    offworkSection.style.display = 'none';
+                    loadUserList();
+                }
+            });
+            
+            // 项目管理按钮事件
+            document.getElementById('projectManageBtn').addEventListener('click', function() {
+                const userSection = document.getElementById('userManagementSection');
+                const projectSection = document.getElementById('projectManagementSection');
+                const statsSection = document.getElementById('executorStatsSection');
+                const offworkSection = document.getElementById('offworkStatsSection');
+                
+                if (projectSection.style.display === 'block') {
+                    projectSection.style.display = 'none';
+                } else {
+                    projectSection.style.display = 'block';
+                    userSection.style.display = 'none';
+                    statsSection.style.display = 'none';
+                    offworkSection.style.display = 'none';
+                    loadProjectList();
+                }
+            });
+            
+            // 执行人统计按钮事件
+            document.getElementById('viewStatsBtn').addEventListener('click', function() {
+                const userSection = document.getElementById('userManagementSection');
+                const projectSection = document.getElementById('projectManagementSection');
+                const statsSection = document.getElementById('executorStatsSection');
+                const offworkSection = document.getElementById('offworkStatsSection');
+                
+                if (statsSection.style.display === 'block') {
+                    statsSection.style.display = 'none';
+                } else {
+                    statsSection.style.display = 'block';
+                    userSection.style.display = 'none';
+                    projectSection.style.display = 'none';
+                    offworkSection.style.display = 'none';
+                    showExecutorStats();
+                }
+            });
+            
+            // 下班时间统计按钮事件
+            document.getElementById('viewOffworkBtn').addEventListener('click', function() {
+                const userSection = document.getElementById('userManagementSection');
+                const projectSection = document.getElementById('projectManagementSection');
+                const statsSection = document.getElementById('executorStatsSection');
+                const offworkSection = document.getElementById('offworkStatsSection');
+                
+                if (offworkSection.style.display === 'block') {
+                    offworkSection.style.display = 'none';
+                } else {
+                    offworkSection.style.display = 'block';
+                    userSection.style.display = 'none';
+                    projectSection.style.display = 'none';
+                    statsSection.style.display = 'none';
+                    showOffworkStats();
+                }
+            });
+        }
+
+        // 更改查看日期
+        function changeViewDate() {
+            currentViewDate = document.getElementById('viewDate').value;
+            updateTable();
+            updateStatistics();
+            if (document.getElementById('executorStatsSection').style.display === 'block') {
+                showExecutorStats();
+            }
+            if (document.getElementById('offworkStatsSection').style.display === 'block') {
+                showOffworkStats();
+            }
+        }
+
+        // 显示今天数据
+        function showToday() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('viewDate').value = today;
+            currentViewDate = today;
+            updateTable();
+            updateStatistics();
+            if (document.getElementById('executorStatsSection').style.display === 'block') {
+                showExecutorStats();
+            }
+            if (document.getElementById('offworkStatsSection').style.display === 'block') {
+                showOffworkStats();
+            }
+        }
+
+        // 显示昨天数据
+        function showYesterday() {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayStr = yesterday.toISOString().split('T')[0];
+            document.getElementById('viewDate').value = yesterdayStr;
+            currentViewDate = yesterdayStr;
+            updateTable();
+            updateStatistics();
+            if (document.getElementById('executorStatsSection').style.display === 'block') {
+                showExecutorStats();
+            }
+            if (document.getElementById('offworkStatsSection').style.display === 'block') {
+                showOffworkStats();
+            }
+        }
+
+        // 显示执行人统计
+        function showExecutorStats() {
+            const statsContent = document.getElementById('executorStatsContent');
+            const selectedDate = currentViewDate;
+            const dateRecords = records.filter(record => record.date === selectedDate);
+            
+            // 获取所有执行人
+            const executors = [...new Set(dateRecords.map(record => record.executor))];
+            
+            // 获取所有项目
+            const projectNames = Object.keys(projects);
+            
+            let html = `
+                <h3 style="color: #2e7d32; margin-bottom: 15px;">${selectedDate} 执行人工作统计</h3>
+                <table class="executor-table">
+                    <thead>
+                        <tr>
+                            <th>执行人</th>
+            `;
+            
+            // 添加项目列
+            projectNames.forEach(project => {
+                html += `<th>${project}</th>`;
+            });
+            
+            html += `
+                            <th>总计</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            // 添加每个执行人的数据
+            executors.forEach(executor => {
+                let total = 0;
+                html += `<tr><td><strong>${executor}</strong></td>`;
+                
+                projectNames.forEach(project => {
+                    const count = dateRecords.filter(record => 
+                        record.executor === executor && record.project === project
+                    ).length;
+                    total += count;
+                    html += `<td>${count}</td>`;
+                });
+                
+                html += `<td><strong>${total}</strong></td></tr>`;
+            });
+            
+            // 添加总计行
+            html += `<tr><td><strong>总计</strong></td>`;
+            let grandTotal = 0;
+            projectNames.forEach(project => {
+                const count = dateRecords.filter(record => record.project === project).length;
+                grandTotal += count;
+                html += `<td><strong>${count}</strong></td>`;
+            });
+            html += `<td><strong>${grandTotal}</strong></td></tr>`;
+            
+            html += `</tbody></table>`;
+            statsContent.innerHTML = html;
+        }
+
+        // 显示下班时间统计
+        function showOffworkStats() {
+            const statsContent = document.getElementById('offworkStatsContent');
+            const selectedDate = currentViewDate;
+            const dateRecords = records.filter(record => record.date === selectedDate);
+            
+            // 获取所有执行人
+            const executors = [...new Set(dateRecords.map(record => record.executor))];
+            
+            let html = `
+                <h3 style="color: #2e7d32; margin-bottom: 15px;">${selectedDate} 执行人下班时间统计</h3>
+                <table class="offwork-table">
+                    <thead>
+                        <tr>
+                            <th>执行人</th>
+                            <th>记录数量</th>
+                            <th>下班时间</th>
+                            <th>实际下班时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            // 添加每个执行人的下班时间统计
+            executors.forEach(executor => {
+                const executorRecords = dateRecords.filter(record => record.executor === executor);
+                
+                if (executorRecords.length > 0) {
+                    // 获取下班时间和实际下班时间
+                    const offworkTimes = executorRecords.map(record => record.offWorkTime);
+                    const actualOffworkTimes = executorRecords.map(record => record.actualOffWorkTime);
+                    
+                    html += `
+                        <tr>
+                            <td><strong>${executor}</strong></td>
+                            <td>${executorRecords.length}</td>
+                            <td>${offworkTimes.join('<br>')}</td>
+                            <td>${actualOffworkTimes.join('<br>')}</td>
+                        </tr>
+                    `;
+                }
+            });
+            
+            html += `</tbody></table>`;
+            statsContent.innerHTML = html;
+        }
+
+        // 添加新记录
+        function addNewRecord() {
+            const now = new Date();
+            const newRecord = {
+                id: records.length > 0 ? Math.max(...records.map(r => r.id)) + 1 : 1,
+                date: formatDate(now, true),
+                name: document.getElementById('name').value,
+                project: document.getElementById('projectName').value,
+                executor: document.getElementById('executor').value,
+                managedPatientCount: parseInt(document.getElementById('managedPatientCount').value) || 0,
+                newPatientCount: parseInt(document.getElementById('newPatientCount').value) || 0,
+                offWorkTime: document.getElementById('offWorkTime').value,
+                actualOffWorkTime: document.getElementById('actualOffWorkTime').value,
+                createdBy: currentUser.username,
+                lastModified: new Date().toISOString()
+            };
+            
+            records.push(newRecord);
+            localStorage.setItem('medical_records', JSON.stringify(records));
+            
+            updateTable();
+            updateStatistics();
+            closeModal('addRecordModal');
+            
+            alert('记录添加成功！');
+        }
+
+        // 显示编辑记录模态框
+        function showEditRecordModal(id) {
+            const record = records.find(r => r.id === id);
+            if (!record) return;
+            
+            document.getElementById('editRecordId').value = record.id;
+            document.getElementById('editName').value = record.name;
+            document.getElementById('editExecutor').value = record.executor;
+            document.getElementById('editManagedPatientCount').value = record.managedPatientCount;
+            document.getElementById('editNewPatientCount').value = record.newPatientCount;
+            document.getElementById('editOffWorkTime').value = record.offWorkTime;
+            document.getElementById('editActualOffWorkTime').value = record.actualOffWorkTime;
+            
+            // 更新项目选择下拉框
+            const projectSelect = document.getElementById('editProjectName');
+            projectSelect.innerHTML = '';
+            for (const project in projects) {
+                const option = document.createElement('option');
+                option.value = project;
+                option.textContent = project;
+                if (project === record.project) option.selected = true;
+                projectSelect.appendChild(option);
+            }
+            
+            document.getElementById('editRecordModal').style.display = 'flex';
+        }
+
+        // 更新记录
+        function updateRecord() {
+            const id = parseInt(document.getElementById('editRecordId').value);
+            const recordIndex = records.findIndex(r => r.id === id);
+            
+            if (recordIndex === -1) return;
+            
+            records[recordIndex] = {
+                ...records[recordIndex],
+                name: document.getElementById('editName').value,
+                project: document.getElementById('editProjectName').value,
+                executor: document.getElementById('editExecutor').value,
+                managedPatientCount: parseInt(document.getElementById('editManagedPatientCount').value) || 0,
+                newPatientCount: parseInt(document.getElementById('editNewPatientCount').value) || 0,
+                offWorkTime: document.getElementById('editOffWorkTime').value,
+                actualOffWorkTime: document.getElementById('editActualOffWorkTime').value,
+                lastModified: new Date().toISOString()
+            };
+            
+            localStorage.setItem('medical_records', JSON.stringify(records));
+            
+            updateTable();
+            updateStatistics();
+            closeModal('editRecordModal');
+            
+            alert('记录更新成功！');
+        }
+
+        // 删除记录
+        function deleteRecord(id) {
+            if (confirm('确定要删除这条记录吗？此操作不可撤销。')) {
+                records = records.filter(record => record.id !== id);
+                localStorage.setItem('medical_records', JSON.stringify(records));
+                updateTable();
+                updateStatistics();
+                alert('记录已删除！');
+            }
+        }
+
+        // 显示添加用户模态框
+        function showAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'flex';
+        }
+
+        // 添加新用户
+        function addNewUser() {
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            const role = document.getElementById('userRole').value;
+            const name = document.getElementById('userRealName').value;
+            
+            if (users[username]) {
+                alert('用户名已存在！');
+                return;
+            }
+            
+            users[username] = { password, role, name };
+            localStorage.setItem('medical_users', JSON.stringify(users));
+            
+            closeModal('addUserModal');
+            loadUserList();
+            alert('用户添加成功！');
+        }
+
+        // 显示添加项目模态框
+        function showAddProjectModal() {
+            document.getElementById('addProjectModal').style.display = 'flex';
+        }
+
+        // 添加新项目
+        function addNewProject() {
+            const projectName = document.getElementById('newProjectName').value;
+            const projectColor = document.getElementById('projectColor').value;
+            
+            if (projects[projectName]) {
+                alert('项目已存在！');
+                return;
+            }
+            
+            projects[projectName] = { color: projectColor };
+            localStorage.setItem('medical_projects', JSON.stringify(projects));
+            
+            // 更新项目选择下拉框
+            updateProjectSelect();
+            
+            closeModal('addProjectModal');
+            loadProjectList();
+            updateStatistics();
+            alert('项目添加成功！');
+        }
+
+        // 删除项目
+        function deleteProject(projectName) {
+            if (confirm(`确定要删除项目"${projectName}"吗？此操作不可撤销。`)) {
+                delete projects[projectName];
+                localStorage.setItem('medical_projects', JSON.stringify(projects));
+                
+                // 更新项目选择下拉框
+                updateProjectSelect();
+                
+                loadProjectList();
+                updateStatistics();
+                alert('项目已删除！');
+            }
+        }
+
+        // 加载用户列表
+        function loadUserList() {
+            const userList = document.getElementById('userList');
+            userList.innerHTML = '';
+            
+            for (const [username, user] of Object.entries(users)) {
+                const userItem = document.createElement('div');
+                userItem.className = 'user-item';
+                userItem.innerHTML = `
+                    <div>
+                        <strong>${user.name}</strong> (${username})
+                        <br>
+                        <small>角色: ${user.role === 'admin' ? '管理员' : '普通用户'}</small>
+                    </div>
+                    <div>
+                        <button class="btn btn-danger" onclick="deleteUser('${username}')">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </div>
+                `;
+                userList.appendChild(userItem);
+            }
+        }
+
+        // 加载项目列表
+        function loadProjectList() {
+            const projectList = document.getElementById('projectList');
+            projectList.innerHTML = '';
+            
+            for (const [projectName, project] of Object.entries(projects)) {
+                const projectItem = document.createElement('div');
+                projectItem.className = 'project-item';
+                projectItem.innerHTML = `
+                    <div>
+                        <strong>${projectName}</strong>
+                        <div style="display: flex; align-items: center; margin-top: 5px;">
+                            <div style="width: 20px; height: 20px; background: ${project.color}; margin-right: 10px; border-radius: 3px;"></div>
+                            <small>颜色: ${project.color}</small>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-danger" onclick="deleteProject('${projectName}')">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </div>
+                `;
+                projectList.appendChild(projectItem);
+            }
+        }
+
+        // 删除用户
+        function deleteUser(username) {
+            if (username === currentUser.username) {
+                alert('不能删除当前登录的用户！');
+                return;
+            }
+            
+            if (confirm(`确定要删除用户 ${username} 吗？`)) {
+                delete users[username];
+                localStorage.setItem('medical_users', JSON.stringify(users));
+                loadUserList();
+                alert('用户已删除！');
+            }
+        }
+
+        // 更新项目选择下拉框
+        function updateProjectSelect() {
+            const projectSelect = document.getElementById('projectName');
+            projectSelect.innerHTML = '<option value="">请选择项目</option>';
+            
+            for (const project in projects) {
+                const option = document.createElement('option');
+                option.value = project;
+                option.textContent = project;
+                projectSelect.appendChild(option);
+            }
+        }
+
+        // 关闭模态框
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            if (modalId === 'addRecordModal') {
+                document.getElementById('recordForm').reset();
+                document.getElementById('offWorkTime').value = '18:00';
+                document.getElementById('actualOffWorkTime').value = '18:00';
+            } else if (modalId === 'addUserModal') {
+                document.getElementById('userForm').reset();
+            } else if (modalId === 'addProjectModal') {
+                document.getElementById('projectForm').reset();
+                document.getElementById('projectColor').value = '#388e3c';
+            }
+        }
+
+        // 更新表格
+        function updateTable() {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            
+            let filteredRecords = records.filter(record => record.date === currentViewDate);
+            filteredRecords.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            filteredRecords.forEach(record => {
+                const row = document.createElement('tr');
+                const projectColor = projects[record.project]?.color || '#388e3c';
+                
+                // 检查当前用户是否有权限查看下班时间
+                // 普通用户只能查看自己创建记录的下班时间
+                const canViewOffWorkTime = currentUser.role === 'admin' || record.createdBy === currentUser.username;
+                const canViewActualOffWorkTime = currentUser.role === 'admin' || record.createdBy === currentUser.username;
+                
+                row.innerHTML = `
+                    <td>${record.id}</td>
+                    <td>${formatDate(new Date(record.date))}</td>
+                    <td>${record.name}</td>
+                    <td>
+                        <span class="project-badge" style="background: ${projectColor};">
+                            ${record.project}
+                        </span>
+                    </td>
+                    <td>${record.executor}</td>
+                    <td>${record.managedPatientCount}</td>
+                    <td>${record.newPatientCount}</td>
+                    <td>${canViewOffWorkTime ? record.offWorkTime : '***'}</td>
+                    <td>${canViewActualOffWorkTime ? record.actualOffWorkTime : '***'}</td>
+                    <td class="admin-only action-cell">
+                        <button class="btn btn-primary" onclick="showEditRecordModal(${record.id})">
+                            <i class="fas fa-edit"></i> 编辑
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteRecord(${record.id})">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 更新统计信息
+        function updateStatistics() {
+            const selectedDate = currentViewDate;
+            const dateRecords = records.filter(record => record.date === selectedDate);
+            
+            document.getElementById('todayTotalCount').textContent = dateRecords.length;
+            
+            // 清空项目统计
+            const statistics = document.querySelector('.statistics');
+            const existingStatCards = statistics.querySelectorAll('.stat-card');
+            for (let i = 1; i < existingStatCards.length; i++) {
+                existingStatCards[i].remove();
+            }
+            
+            // 添加项目统计
+            for (const project in projects) {
+                const count = dateRecords.filter(record => record.project === project).length;
+                
+                const statCard = document.createElement('div');
+                statCard.className = 'stat-card';
+                statCard.innerHTML = `
+                    <div class="stat-title">${project}</div>
+                    <div class="stat-number">${count}</div>
+                `;
+                
+                statistics.appendChild(statCard);
+            }
+        }
+
+        // 更新时间显示
+        function updateDateTime() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            const dateString = now.toLocaleDateString('zh-CN', options);
+            
+            document.getElementById('currentDate').textContent = dateString;
+            document.getElementById('currentDateMain').textContent = dateString;
+            document.getElementById('updateTime').textContent = now.toLocaleTimeString('zh-CN');
+        }
+
+        // 工具函数
+        function formatDate(date, inputFormat = false) {
+            const year = date.getFullYear();
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            return inputFormat ? `${year}-${month}-${day}` : `${year}年${month}月${day}日`;
+        }
+    </script>
+</body>
+</html>
